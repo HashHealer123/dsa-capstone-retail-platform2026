@@ -42,3 +42,21 @@
 - Checked `df -h`: the Ubuntu/WSL filesystem had ~954 GB free — not the issue.
 - Root cause: Windows C: drive was 95% full (shared with WSL's virtual disk driver location).
 - Fix: freed space via Windows Disk Cleanup (not a WSL/Docker issue).
+
+## 9. VS Code / WSL Terminal Confusion
+- VS Code's integrated terminal repeatedly defaulted to PowerShell instead of a bash/WSL shell, especially after reopening the app.
+- Symptom: commands like `docker`, `whoami` showed Windows user/paths (`\\wsl.localhost\...`) instead of the Linux environment.
+- Fix: used the terminal panel's dropdown (next to the `+` icon) to manually select "Ubuntu-24.04 (WSL)"/bash; confirmed with `whoami` and `pwd` before running Linux-only commands.
+
+## 10. psql Output Pager (`less`)
+- Running `\dt schema.*` through `docker exec -it ... psql` sometimes opened the output in a `less` pager, which can be confusing if unfamiliar (looks "stuck").
+- Fix: pressed `q` to exit, or avoided it entirely with `psql -P pager=off`.
+
+## 11. Heredoc Pastes Getting Cut Off
+- Several `cat > file << 'EOF' ... EOF` multi-line pastes were cut short mid-paste (e.g. terminal/clipboard limits), leaving the file incomplete or the terminal still waiting for the closing `EOF`.
+- Fix: re-pasted the full block in one single paste rather than in pieces; verified file contents with `cat <file>` after every write before committing.
+
+## 12. Accidental Credential Exposure in a Screenshot
+- A screenshot shared for debugging included the `.env` file open in the editor, exposing source DB credentials in plain text.
+- No source data was modified; this was a visibility issue, not a data integrity issue.
+- Follow-up: flagged to the instructor as a heads-up in case the shared read-only class credential should be rotated.
